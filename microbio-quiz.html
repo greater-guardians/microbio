@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microbiology Exam 1 Practice Quiz (50 Questions)</title>
+    <!-- Load Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Using Tailwind's recommended 'Inter' font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Tailwind gray-100 */
+        }
+        /* Custom styles for quiz feedback */
+        .quiz-option {
+            transition: background-color 0.2s, border-color 0.2s, transform 0.1s;
+            border: 2px solid transparent;
+            width: 100%;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            background-color: #f9fafb; /* gray-50 */
+            text-align: left;
+            font-weight: 500;
+            color: #1f2937; /* gray-800 */
+            border: 2px solid #e5e7eb; /* gray-200 */
+        }
+        .quiz-option:hover {
+            border-color: #60a5fa; /* Tailwind blue-400 */
+        }
+        .quiz-option:active {
+            transform: scale(0.98);
+        }
+
+        /* Feedback classes to be added with JS */
+        .correct-feedback {
+            background-color: #dcfce7 !important; /* Tailwind green-100 */
+            border-color: #22c55e !important; /* Tailwind green-500 */
+            color: #15803d; /* Tailwind green-800 */
+        }
+        .incorrect-feedback {
+            background-color: #ffebee !important; /* Tailwind red-100 */
+            border-color: #ef4444 !important; /* Tailwind red-500 */
+            color: #b91c1c; /* Tailwind red-800 */
+        }
+        
+        /* Disable pointer events after an answer is selected */
+        .options-disabled .quiz-option {
+            pointer-events: none;
+        }
+
+        /* Rationale styling */
+        .rationale {
+            font-size: 0.875rem; /* text-sm */
+            font-weight: 500;
+            margin-top: 0.25rem;
+            margin-left: 0.5rem;
+            padding-bottom: 0.5rem;
+        }
+        .rationale-correct {
+            color: #047857; /* green-700 */
+        }
+        .rationale-incorrect {
+            color: #7f1d1d; /* red-900 */
+        }
+        .rationale-default {
+             color: #6b7280; /* gray-500 */
+        }
+
+
+        /* Hide elements by default */
+        #next-btn, #results-container, #restart-btn {
+            display: none;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-2xl">
+        <div id="quiz-container" class="bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+            <h1 class="text-2xl sm:text-3xl font-bold text-center text-gray-800 mb-6">Microbiology Exam 1 Quiz</h1>
+            
+            <!-- Question Header -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                     <span id="question-counter" class="text-sm font-semibold text-blue-600">Question 1 of 50</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 2%"></div>
+                </div>
+            </div>
+
+            <!-- Question Text -->
+            <h2 id="question-text" class="text-xl font-semibold text-gray-900 mb-6 min-h-[50px]">Loading question...</h2>
+
+            <!-- Answer Options -->
+            <div id="options-container" class="space-y-2">
+                <!-- Wrapper divs containing buttons and rationales will be dynamically inserted here by JavaScript -->
+            </div>
+
+            <!-- Navigation Button -->
+            <div class="mt-8 text-right">
+                <button id="next-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg shadow hover:bg-blue-700 transition duration-200">
+                    Next
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Container (Hidden by default) -->
+        <div id="results-container" class="bg-white p-8 rounded-xl shadow-lg text-center">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Quiz Complete!</h2>
+            <p id="score-text" class="text-2xl text-gray-700 mb-8">Your final score is 0 out of 50.</p>
+            <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg shadow hover:bg-blue-700 transition duration-200">
+                Restart Quiz
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. QUIZ DATA ---
+        // 50 questions based on the provided study guide
+        const quizData = [
+            // Chapter 1-10: Intro & Classification
+            {
+                question: "What key element of Pasteur's swan-necked flask experiment definitively disproved 'spontaneous generation'?",
+                options: [
+                    { text: "The boiling of the broth, which killed all living microbes.", rationale: "This was the sterilization step, but it wasn't what disproved the theory. Critics just claimed he 'killed the vital force' in the air.", isCorrect: false },
+                    { text: "The S-shaped neck, which allowed air in but trapped airborne microbes.", rationale: "Correct. This design proved that air itself was not the 'vital force,' but that life (microbes) was carried *in* the air.", isCorrect: true },
+                    { text: "The sealing of the flask, which prevented any air or 'vital force' from entering.", rationale: "This was done by others. Pasteur's genius was allowing air *in*, which addressed the main criticism of previous experiments.", isCorrect: false },
+                    { text: "The use of beef broth instead of hay infusion.", rationale: "This was a variable, but the core of his proof lay in the flask's design, not the specific medium.", isCorrect: false }
+                ],
+            },
+            {
+                question: "According to Koch's postulates, what must be done after isolating a suspected pathogen in a pure culture?",
+                options: [
+                    { text: "The pathogen must be stained and identified with Bergey's Manual.", rationale: "This is an identification step, but it's not one of the postulates, which are designed to prove causation.", isCorrect: false },
+                    { text: "The pathogen must be injected into a healthy, susceptible host and cause the same disease.", rationale: "Correct. This is the crucial third postulate, recreating the disease to prove the isolated microbe is the cause.", isCorrect: true },
+                    { text: "The pathogen must be used to develop a vaccine.", rationale: "This is a form of prevention, not part of the standard for proving the cause of a disease.", isCorrect: false },
+                    { text: "The pathogen's rRNA must be sequenced to confirm its domain.", rationale: "This is a modern phylogenetic technique (Carl Woese) and not part of Koch's original postulates.", isCorrect: false }
+                ],
+            },
+            {
+                question: "Which of the following is a major distinction between prokaryotic and eukaryotic cells?",
+                options: [
+                    { text: "Eukaryotes have ribosomes, while prokaryotes do not.", rationale: "This is incorrect. All cells (both prokaryotic and eukaryotic) have ribosomes to synthesize proteins.", isCorrect: false },
+                    { text: "Prokaryotes have a cell wall, while eukaryotes do not.", rationale: "This is incorrect. Many eukaryotes (like fungi and plants) have cell walls. The *composition* is different.", isCorrect: false },
+                    { text: "Eukaryotes have a membrane-bound nucleus, while prokaryotes do not.", rationale: "Correct. This is the primary definition. Prokaryotic DNA is in a nucleoid region, not enclosed by a membrane.", isCorrect: true },
+                    { text: "Prokaryotes store their genetic material as DNA, while eukaryotes use RNA.", rationale: "This is incorrect. All cellular life (prokaryote and eukaryote) uses DNA as its genetic material.", isCorrect: false }
+                ],
+            },
+            {
+                question: "Carl Woese's revolutionary contribution to phylogeny was the creation of the 3-Domain system based on what evidence?",
+                options: [
+                    { text: "Cell wall structure (peptidoglycan vs. pseudomurein).", rationale: "This is a key *difference* between the domains, but it wasn't the evidence used to discover them. The genetic evidence came first.", isCorrect: false },
+                    { text: "The presence or absence of a nucleus.", rationale: "This was the basis for the *old* system (Prokaryote vs. Eukaryote) that Woese's work proved was too simple.", isCorrect: false },
+                    { text: "Ribosomal RNA (rRNA) sequencing.", rationale: "Correct. He used rRNA as an 'evolutionary clock' because all cells have it and it changes very slowly, allowing him to build a true family tree of all life.", isCorrect: true },
+                    { text: "Metabolic properties (respiration vs. fermentation).", rationale: "Metabolic properties are diverse and found across all domains; they do not show the deep evolutionary lineage that rRNA does.", isCorrect: false }
+                ],
+            },
+            {
+                question: "Which of the three domains consist entirely of prokaryotic organisms?",
+                options: [
+                    { text: "Eukarya and Archaea", rationale: "Domain Eukarya contains all eukaryotes (cells with a nucleus), so this is incorrect.", isCorrect: false },
+                    { text: "Bacteria and Eukarya", rationale: "Domain Eukarya contains all eukaryotes (cells with a nucleus), so this is incorrect.", isCorrect: false },
+                    { text: "Archaea and Fungi", rationale: "Fungi are a kingdom within Domain Eukarya (they have a nucleus).", isCorrect: false },
+                    { text: "Bacteria and Archaea", rationale: "Correct. Woese's work split the old prokaryotic kingdom 'Monera' into these two distinct domains, both of which lack a nucleus.", isCorrect: true }
+                ],
+            },
+             {
+                question: "What is the correct way to write the scientific name for a species using binomial nomenclature?",
+                options: [
+                    { text: "escherichia coli (both lowercase, not italicized)", rationale: "This is incorrect. The genus name must be capitalized.", isCorrect: false },
+                    { text: "Escherichia Coli (both capitalized, italicized)", rationale: "This is incorrect. The species epithet must be lowercase.", isCorrect: false },
+                    { text: "Escherichia coli (italicized, Genus capitalized, species lowercase)", rationale: "Correct. Binomial nomenclature requires the Genus to be capitalized, the species to be lowercase, and the entire name to be italicized (or underlined).", isCorrect: true },
+                    { text: "E. Coli (abbreviated, both capitalized)", rationale: "This is an incorrect abbreviation. The correct abbreviation would be *E. coli*.", isCorrect: false }
+                ],
+            },
+            {
+                question: "What is the primary purpose of Bergey's Manual of *Determinative* Bacteriology?",
+                options: [
+                    { text: "To classify bacteria based on their evolutionary relationships (rRNA).", rationale: "This is the purpose of Bergey's Manual of *Systematic* Bacteriology. The 'Determinative' manual is for lab use.", isCorrect: false },
+                    { text: "To provide a flowchart for identifying unknown bacteria based on staining and biochemical test results.", rationale: "Correct. The 'Determinative' manual is the lab bench guide used to figure out what an unknown specimen *is*.", isCorrect: true },
+                    { text: "To list all of Koch's postulates for known pathogens.", rationale: "Koch's postulates are a method, not an identification guide.", isCorrect: false },
+                    { text: "To detail the steps of the Gram stain procedure.", rationale: "While the Gram stain is used *with* the manual, the manual's purpose is identification, not just listing procedures.", isCorrect: false }
+                ],
+            },
+            // Chapter 3: Microscopy
+            {
+                question: "If you view a specimen with a 10x ocular lens and the 40x objective lens, what is the total magnification?",
+                options: [
+                    { text: "40x", rationale: "This is only the magnification of the objective lens. It must be multiplied by the ocular (eyepiece) lens.", isCorrect: false },
+                    { text: "50x", rationale: "This is the *sum* (10 + 40) of the lenses. Total magnification is the *product* (multiplication).", isCorrect: false },
+                    { text: "100x", rationale: "This is the power of a different objective lens (the oil immersion lens), not the one currently in use.", isCorrect: false },
+                    { text: "400x", rationale: "Correct. Total magnification is Ocular Power (10x) multiplied by Objective Power (40x).", isCorrect: true }
+                ],
+            },
+            {
+                question: "In microscopy, what is the definition of 'resolution'?",
+                options: [
+                    { text: "The ability to make the specimen appear larger.", rationale: "This is the definition of Magnification, not resolution.", isCorrect: false },
+                    { text: "The difference in light intensity between the specimen and the background.", rationale: "This is the definition of Contrast, not resolution.", isCorrect: false },
+                    { text: "The ability to distinguish two adjacent points as separate and distinct.", rationale: "Correct. Resolution is clarity. High resolution gives a sharp image; low resolution gives a big, blurry image.", isCorrect: true },
+                    { text: "The product of the ocular and objective lenses.", rationale: "This is the calculation for Total Magnification.", isCorrect: false }
+                ],
+            },
+            {
+                question: "Why is immersion oil required for the 100x objective lens?",
+                options: [
+                    { text: "The oil lubricates the lens to prevent scratching the slide.", rationale: "This is incorrect. The oil is an optical tool, not a mechanical lubricant.", isCorrect: false },
+                    { text: "The oil is a special stain that automatically colors the specimen.", rationale: "This is incorrect. The oil is clear and has no staining properties.", isCorrect: false },
+                    { text: "The oil has the same refractive index as glass, preventing light scatter and improving resolution.", rationale: "Correct. Light bends (refracts) when it passes from glass to air, causing it to scatter and miss the lens. Oil stops this refraction, focusing more light into the lens.", isCorrect: true },
+                    { text: "The oil cools the lens, which gets hot at high magnification.", rationale: "This is incorrect. The lens does not get hot; the problem is optical, not thermal.", isCorrect: false }
+                ],
+            },
+            {
+                question: "A scientist wants to view the high-resolution 3D surface topography of a bacterial cell. Which microscope should be used?",
+                options: [
+                    { text: "Transmission Electron Microscope (TEM)", rationale: "A TEM is like an X-ray. It passes electrons *through* a specimen to show *internal* structures in 2D.", isCorrect: false },
+                    { text: "Scanning Electron Microscope (SEM)", rationale: "Correct. An SEM scans electrons *across the surface* of a specimen, creating a detailed 3D image of its topography.", isCorrect: true },
+                    { text: "Compound Light Microscope", rationale: "A light microscope lacks the resolution to see fine surface detail and does not produce a true 3D image.", isCorrect: false },
+                    { text: "Phase-Contrast Microscope", rationale: "This is a type of light microscope used to see *living* cells, but it does not produce high-resolution 3D surface images.", isCorrect: false }
+                ],
+            },
+             {
+                question: "What is the primary purpose of a simple stain?",
+                options: [
+                    { text: "To determine the difference between Gram-positive and Gram-negative bacteria.", rationale: "This is the purpose of a *differential* stain (the Gram stain), not a simple stain.", isCorrect: false },
+                    { text: "To make the bacterial cells and their shape more visible by adding contrast.", rationale: "Correct. A simple stain uses one dye to color all cells, making them easy to see against the bright background.", isCorrect: true },
+                    { text: "To identify specific structures like capsules or endospores.", rationale: "This is the purpose of *special* stains (capsule stain, endospore stain).", isCorrect: false },
+                    { text: "To determine the bacterium's metabolic properties.", rationale: "Stains reveal morphology, not metabolic activity. That requires biochemical tests.", isCorrect: false }
+                ],
+            },
+            {
+                question: "In the Gram stain, what is the function of the iodine step?",
+                options: [
+                    { text: "It is the primary stain that colors all cells purple.", rationale: "This is the function of Crystal Violet, the primary stain applied in step 1.", isCorrect: false },
+                    { text: "It is the counterstain that colors Gram-negative cells red.", rationale: "This is the function of Safranin, the counterstain applied in the final step.", isCorrect: false },
+                    { text: "It acts as a mordant, forming a large complex with crystal violet.", rationale: "Correct. Iodine acts like 'glue,' forming a large Crystal Violet-Iodine complex that gets trapped in the thick Gram-positive wall.", isCorrect: true },
+                    { text: "It is the decolorizer that washes the dye out of Gram-negative cells.", rationale: "This is the function of the alcohol/acetone step.", isCorrect: false }
+                ],
+            },
+            {
+                question: "After the alcohol (decolorizer) step of the Gram stain, what is the appearance of Gram-positive and Gram-negative cells?",
+                options: [
+                    { text: "G+ is purple; G- is colorless.", rationale: "Correct. The alcohol fails to wash the dye from the thick G+ wall but succeeds in dissolving the G- outer membrane and washing the dye from the thin wall.", isCorrect: true },
+                    { text: "Both are purple.", rationale: "This describes the appearance *before* the decolorizer step.", isCorrect: false },
+                    { text: "G+ is colorless; G- is purple.", rationale: "This reverses the correct result.", isCorrect: false },
+                    { text: "Both are colorless.", rationale: "This would only happen if you *over*-decolorized, leaving the alcohol on for too long and stripping the dye from G+ cells as well.", isCorrect: false }
+                ],
+            },
+             {
+                question: "What is the appearance of cells after the FINAL step (Safranin) of the Gram stain?",
+                options: [
+                    { text: "G+ is purple; G- is red/pink.", rationale: "Correct. The G+ cells retain the purple CVI complex. The colorless G- cells pick up the red/pink counterstain Safranin.", isCorrect: true },
+                    { text: "G+ is red/pink; G- is purple.", rationale: "This reverses the final result.", isCorrect: false },
+                    { text: "Both are purple.", rationale: "This describes the appearance after the iodine (mordant) step.", isCorrect: false },
+                    { text: "G+ is purple; G- is colorless.", rationale: "This describes the appearance *before* the final Safranin step.", isCorrect: false }
+                ],
+            },
+            {
+                question: "The Acid-Fast stain is clinically critical for identifying which bacterial genus, known for its waxy mycolic acid wall?",
+                options: [
+                    { text: "Staphylococcus", rationale: "This genus is Gram-positive and is identified with the Gram stain.", isCorrect: false },
+                    { text: "Clostridium", rationale: "This genus is Gram-positive, forms endospores, and is identified with the Gram or Endospore stain.", isCorrect: false },
+                    { text: "Mycoplasma", rationale: "This genus has *no cell wall* and cannot be stained by either Gram or Acid-Fast procedures.", isCorrect: false },
+                    { text: "Mycobacterium", rationale: "Correct. This genus (which causes tuberculosis) has a waxy 'raincoat' of mycolic acid that repels the Gram stain and *requires* the Acid-Fast stain.", isCorrect: true }
+                ],
+            },
+             {
+                question: "A special stain that reveals a clear, unstained 'halo' around a bacterial cell is likely a(n):",
+                options: [
+                    { text: "Gram Stain", rationale: "The Gram stain colors the cell wall, not a structure surrounding the cell.", isCorrect: false },
+                    { text: "Endospore Stain", rationale: "This stain uses heat to drive dye *into* the spore, resulting in a green structure *inside* a red cell.", isCorrect: false },
+                    { text: "Capsule Stain", rationale: "Correct. This is a negative stain where the background and cell are stained, but the non-ionic capsule repels the dyes, leaving a clear halo.", isCorrect: true },
+                    { text: "Acid-Fast Stain", rationale: "This stain identifies waxy cell walls, coloring acid-fast cells red/pink and non-acid-fast cells blue.", isCorrect: false }
+                ],
+            },
+            // Chapter 4: Bacteria and Archaea
+            {
+                question: "A chain of spherical bacterial cells is called a(n):",
+                options: [
+                    { text: "Staphylococcus", rationale: "This is incorrect. 'Staphylo-' refers to a grape-like cluster, not a chain.", isCorrect:false },
+                    { text: "Streptococcus", rationale: "Correct. 'Strepto-' means chain, and '-coccus' means sphere.", isCorrect: true },
+                    { text: "Streptobacillus", rationale: "This is incorrect. '-bacillus' means rod, so this would be a chain of rods.", isCorrect: false },
+                    { text: "Sarcina", rationale: "This is a specific cubical packet of eight cocci, not a chain.", isCorrect: false }
+                ],
+            },
+            {
+                question: "A bacterium with flagella arranged in a single tuft or 'ponytail' at one end is described as:",
+                options: [
+                    { text: "Monotrichous", rationale: "'Mono-' means one, so this would be a single flagellum, not a tuft.", isCorrect: false },
+                    { text: "Amphitrichous", rationale: "'Amphi-' means both, so this would be flagella at both poles.", isCorrect: false },
+                    { text: "Lophotrichous", rationale: "Correct. 'Lopho-' means tuft or crest. This describes a 'ponytail' of multiple flagella at one end.", isCorrect: true },
+                    { text: "Peritrichous", rationale: "'Peri-' means around, so this would be flagella all over the cell surface.", isCorrect: false }
+                ],
+            },
+            {
+                question: "Which statement correctly describes the key difference between Gram-positive and Gram-negative cell walls?",
+                options: [
+                    { text: "G+ has a thin peptidoglycan layer, while G- has a thick peptidoglycan layer.", rationale: "This reverses the key distinction. G+ walls are very thick.", isCorrect: false },
+                    { text: "G+ has a thick peptidoglycan layer and teichoic acids; G- has a thin peptidoglycan layer and an outer membrane with LPS.", rationale: "Correct. This perfectly contrasts the 'thick chainmail vest' (G+) with the 'thin T-shirt and jacket' (G-) structure.", isCorrect: true },
+                    { text: "G+ has an outer membrane with LPS, while G- has teichoic acids.", rationale: "This reverses the locations of both unique components.", isCorrect: false },
+                    { text: "G+ walls are made of pseudomurein, while G- walls are made of peptidoglycan.", rationale: "This is incorrect. Pseudomurein is found in Archaea, not G+ bacteria. Both G+ and G- bacterial walls are based on peptidoglycan.", isCorrect: false }
+                ],
+            },
+            {
+                question: "The highly toxic component of the Gram-negative outer membrane that functions as an endotoxin is:",
+                options: [
+                    { text: "Teichoic Acid", rationale: "This molecule is found in Gram-positive walls and is not an endotoxin.", isCorrect: false },
+                    { text: "Peptidoglycan", rationale: "This is the cell wall polymer itself and is not the endotoxin.", isCorrect: false },
+                    { text: "The O-Polysaccharide", rationale: "This is the outer sugar chain of LPS, which is an antigen (the 'O' in E. coli O157) but not the toxic part.", isCorrect: false },
+                    { text: "Lipid A", rationale: "Correct. This is the lipid portion of LPS that anchors it in the membrane. When the cell dies, Lipid A is released and causes fever and shock.", isCorrect: true }
+                ],
+            },
+            {
+                question: "Which 'atypical' bacterial genus is defined by its complete lack of a cell wall?",
+                options: [
+                    { text: "Mycoplasma", rationale: "Correct. *Mycoplasma* are the only bacteria that naturally lack a cell wall. They use host sterols to reinforce their membrane.", isCorrect: true },
+                    { text: "Mycobacterium", rationale: "This genus has an atypical *waxy* cell wall, but it definitely possesses a cell wall.", isCorrect: false },
+                    { text: "Archaea", rationale: "Archaea is a separate Domain. While some Archaea are wall-less, they are not a bacterial genus.", isCorrect: false },
+                    { text: "Bacillus", rationale: "This genus has a very standard Gram-positive cell wall.", isCorrect: false }
+                ],
+            },
+            {
+                question: "The cell walls of Archaea are 'atypical' because they lack peptidoglycan and instead may contain:",
+                options: [
+                    { text: "Mycolic Acid", rationale: "This is found in the bacterial genus *Mycobacterium*, not Archaea.", isCorrect: false },
+                    { text: "Lipid A", rationale: "This is part of the LPS in Gram-negative *bacteria*.", isCorrect: false },
+                    { text: "Teichoic Acids", rationale: "These are found in Gram-positive *bacteria*.", isCorrect: false },
+                    { text: "Pseudomurein", rationale: "Correct. This is a polymer similar to, but chemically distinct from, peptidoglycan and is found in some Archaea.", isCorrect: true }
+                ],
+            },
+             {
+                question: "What is the primary function of the bacterial cell membrane?",
+                options: [
+                    { text: "To provide rigid shape and prevent osmotic lysis.", rationale: "This is the primary function of the *cell wall*, not the cell membrane.", isCorrect: false },
+                    { text: "To act as a selective barrier, controlling passage of substances.", rationale: "Correct. The membrane is the 'gatekeeper' of the cell. In bacteria, it's also the site of the ETC.", isCorrect: true },
+                    { text: "To store nutrients like phosphate and sulfur.", rationale: "This is the function of *inclusions* within the cytoplasm.", isCorrect: false },
+                    { text: "To protect the cell from phagocytosis.", rationale: "This is a primary function of the *capsule*, an outer layer.", isCorrect: false }
+                ],
+            },
+            {
+                question: "What unique chemical, found only in endospores, complexes with calcium and aids in heat resistance?",
+                options: [
+                    { text: "Mycolic Acid", rationale: "This waxy lipid is found in Acid-Fast bacteria, not endospores.", isCorrect: false },
+                    { text: "Dipicolinic Acid", rationale: "Correct. This chemical, unique to the spore core, complexes with calcium to dehydrate the core and stabilize DNA against heat.", isCorrect: true },
+                    { text: "Teichoic Acid", rationale: "This polymer is found in Gram-positive cell walls.", isCorrect: false },
+                    { text: "Pseudomurein", rationale: "This is the cell wall component found in Archaea.", isCorrect: false }
+                ],
+            },
+             {
+                question: "What is the primary function of bacterial inclusions found in the cytoplasm?",
+                options: [
+                    { text: "To serve as storage granules for nutrients like phosphate or starch.", rationale: "Correct. Inclusions are 'storage closets' that allow the cell to stockpile resources like phosphate (volutin) or energy (starch).", isCorrect: true },
+                    { text: "To provide motility to the cell.", rationale: "This is the function of the flagellum, an external appendage.", isCorrect: false },
+                    { text: "To protect the cell from heat and desiccation.", rationale: "This is the function of the endospore, a complex dormant state, not a simple inclusion.", isCorrect: false },
+                    { text: "To synthesize proteins.", rationale: "This is the function of ribosomes, which are also in the cytoplasm but are not inclusions.", isCorrect: false }
+                ],
+            },
+            {
+                question: "A key difference between Archaea and Bacteria is:",
+                options: [
+                    { text: "Bacteria have peptidoglycan walls, while Archaea have pseudomurein walls (or other components).", rationale: "Correct. This is a key biochemical distinction. Archaea completely lack peptidoglycan.", isCorrect: true },
+                    { text: "Archaea are all eukaryotes, while Bacteria are prokaryotes.", rationale: "This is incorrect. Both Archaea and Bacteria are prokaryotic domains.", isCorrect: false },
+                    { text: "Bacteria have a nucleus, while Archaea do not.", rationale: "This is incorrect. Neither domain has a nucleus; that is the defining trait of Eukarya.", isCorrect: false },
+                    { text: "Archaea use 80S ribosomes, while Bacteria use 70S ribosomes.", rationale: "This is incorrect. Both prokaryotic domains use 70S ribosomes. Eukaryotes use 80S ribosomes.", isCorrect: false }
+                ],
+            },
+            // Chapter 5: Metabolism
+            {
+                question: "Which term describes all the chemical reactions within a cell that build large molecules from smaller ones, generally requiring energy?",
+                options: [
+                    { text: "Metabolism", rationale: "This term describes *all* reactions, both building up and breaking down.", isCorrect: false },
+                    { text: "Catabolism", rationale: "This term describes reactions that *break down* large molecules to *release* energy.", isCorrect: false },
+                    { text: "Anabolism", rationale: "Correct. Anabolism (or biosynthesis) is the set of reactions that build complex molecules, which requires an input of energy (ATP).", isCorrect: true },
+                    { text: "Fermentation", rationale: "This is a specific *type* of catabolism, not the general term for building molecules.", isCorrect: false }
+                ],
+            },
+            {
+                question: "How do enzymes speed up metabolic reactions?",
+                options: [
+                    { text: "They are permanently consumed, releasing energy.", rationale: "This is incorrect. Enzymes are catalysts, meaning they are *not* used up or changed by the reaction.", isCorrect: false },
+                    { text: "They lower the activation energy of the reaction.", rationale: "Correct. Enzymes act as a catalyst by reducing the 'energy hill' required to start the reaction, allowing it to happen much faster.", isCorrect: true },
+                    { text: "They increase the temperature of the cell.", rationale: "This is incorrect. Enzymes work *at* a certain temperature; they do not generate the heat themselves.", isCorrect: false },
+                    { text: "They provide extra energy (ATP) to the reaction.", rationale: "This confuses two concepts. Enzymes are the 'workers'; ATP is the 'money.' Enzymes don't provide the energy, they just make the job easier to do.", isCorrect: false }
+                ],
+            },
+            {
+                question: "A drug binds to an enzyme at an allosteric site, causing the active site to change shape. This is an example of:",
+                options: [
+                    { text: "Competitive Inhibition", rationale: "This is incorrect. A 'competitive' inhibitor would bind directly to the *active site*, competing with the substrate for the same spot.", isCorrect: false },
+                    { text: "Non-competitive Inhibition", rationale: "Correct. 'Allo-steric' means 'other shape' or 'other site.' Binding here changes the enzyme's shape, which breaks the active site.", isCorrect: true },
+                    { text: "A cofactor", rationale: "A cofactor is a *helper* (usually a metal ion) that *activates* an enzyme, not an inhibitor that stops it.", isCorrect: false },
+                    { text: "A substrate", rationale: "The substrate is the normal molecule that binds to the *active site* to be converted into product.", isCorrect: false }
+                ],
+            },
+            {
+                question: "Which organic, non-protein molecule (often derived from a vitamin) assists an enzyme in its function?",
+                options: [
+                    { text: "A cofactor", rationale: "This term is usually reserved for *inorganic* helpers, such as metal ions (like Mg++ or Zn++).", isCorrect: false },
+                    { text: "A coenzyme", rationale: "Correct. Coenzymes (like NAD+, FAD, Coenzyme A) are *organic* helper molecules that act as carriers (e.g., of electrons).", isCorrect: true },
+                    { text: "A substrate", rationale: "The substrate is the molecule *being worked on* by the enzyme, not the helper.", isCorrect: false },
+                    { text: "An active site", rationale: "The active site is a physical *location* on the enzyme, not a separate molecule.", isCorrect: false }
+                ],
+            },
+            {
+                question: "Which catabolic pathway yields the LEAST amount of ATP per glucose molecule?",
+                options: [
+                    { text: "Aerobic Respiration", rationale: "This yields the *most* ATP (approx. 30-38) because it uses oxygen and completely oxidizes glucose.", isCorrect: false },
+                    { text: "Anaerobic Respiration", rationale: "This yields a moderate amount of ATP (more than 2, less than 38) because it uses an ETC, just with a less efficient acceptor.", isCorrect: false },
+                    { text: "Fermentation", rationale: "Correct. This pathway yields only the 2 net ATP from glycolysis. It does not use an ETC, so it makes the least ATP.", isCorrect: true },
+                    { text: "The Citric Acid Cycle", rationale: "This is a *stage* of respiration, not a full pathway. On its own, it only nets 2 ATP, but it fuels the ETC to make much more.", isCorrect: false }
+                ],
+            },
+            {
+                question: "What is the single most important biochemical purpose of the final step of fermentation (converting pyruvate to lactic acid or ethanol)?",
+                options: [
+                    { text: "To produce more ATP.", rationale: "This is incorrect. This final step *produces zero ATP*; all the ATP from fermentation comes from glycolysis.", isCorrect: false },
+                    { text: "To regenerate NAD+ from NADH so glycolysis can continue.", rationale: "Correct. Glycolysis needs empty NAD+ 'trucks.' Without an ETC, fermentation is the only way to empty the full NADH 'trucks' so they can return to glycolysis.", isCorrect: true },
+                    { text: "To produce CO2 gas to help the cell float.", rationale: "CO2 is a byproduct of *alcohol* fermentation, not the purpose of the reaction (and not produced in lactic acid fermentation).", isCorrect: false },
+                    { text: "To prepare pyruvate for the Citric Acid Cycle.", rationale: "This is incorrect. This step is the *alternative* to the Citric Acid Cycle when no respiration is possible.", isCorrect: false }
+                ],
+            },
+            {
+                question: "During the final step of fermentation, is pyruvate (or its derivative) oxidized or reduced?",
+                options: [
+                    { text: "Oxidized, because it loses electrons to NAD+.", rationale: "This reverses the process. Pyruvate is the *acceptor* of electrons, not the donor.", isCorrect: false },
+                    { text: "Reduced, because it accepts electrons from NADH.", rationale: "Correct. Reduction Is Gaining (RIG). Pyruvate gains the electrons from NADH, becoming reduced (to lactic acid/ethanol) and regenerating the oxidized NAD+.", isCorrect: true },
+                    { text: "Neither, it is simply broken apart.", rationale: "This is incorrect; it is a critical redox (reduction-oxidation) reaction.", isCorrect: false },
+                    { text: "Both oxidized and reduced in a complex cycle.", rationale: "This is incorrect. It is a single-step reduction reaction.", isCorrect: false }
+                ],
+            },
+            {
+                question: "What are the key NET outputs of the Glycolysis pathway (from one glucose)?",
+                options: [
+                    { text: "2 Acetyl-CoA, 2 CO2, 2 NADH", rationale: "These are the products of the *intermediate step* (linking glycolysis to the Krebs cycle), not glycolysis itself.", isCorrect: false },
+                    { text: "2 Pyruvate, 2 net ATP, 2 NADH", rationale: "Correct. The 6C glucose is split into two 3C pyruvates, making a small profit of 2 ATP and loading 2 NADH electron carriers.", isCorrect: true },
+                    { text: "6 CO2, 6 NADH, 2 FADH2, 2 ATP", rationale: "These are the total products from the *Krebs Cycle* (per glucose), which happens after glycolysis.", isCorrect: false },
+                    { text: "Lactic Acid and 2 NAD+", rationale: "These are the products of *lactic acid fermentation*, which happens *after* glycolysis to recycle the NADH.", isCorrect: false }
+                ],
+            },
+             {
+                question: "What are the three main pathways involved in aerobic respiration?",
+                options: [
+                    { text: "Glycolysis, Fermentation, and the ETC", rationale: "Fermentation is an alternative to respiration, not a part of it.", isCorrect: false },
+                    { text: "Glycolysis, Citric Acid Cycle, and Electron Transport Chain", rationale: "Correct. These are the three main stages that completely oxidize glucose to CO2 and H2O, yielding a large amount of ATP.", isCorrect: true },
+                    { text: "Glycolysis, Lactic Acid Fermentation, and Alcohol Fermentation", rationale: "These are the components of fermentation, not respiration.", isCorrect: false },
+                    { text: "Citric Acid Cycle, ETC, and Oxidative Phosphorylation", rationale: "This is close, but 'Oxidative Phosphorylation' is the *process* that happens *during* the ETC, and it omits Glycolysis, the first step.", isCorrect: false }
+                ],
+            },
+            {
+                question: "In aerobic respiration, what is the terminal (final) electron acceptor at the end of the Electron Transport Chain?",
+                options: [
+                    { text: "Nitrate (NO3-)", rationale: "This is a common terminal acceptor for *anaerobic* respiration, not aerobic.", isCorrect: false },
+                    { text: "Pyruvate", rationale: "This is the terminal electron acceptor for *fermentation*.", isCorrect: false },
+                    { text: "Oxygen (O2)", rationale: "Correct. This is the definition of 'aerobic.' Oxygen is the highly electronegative molecule that pulls electrons down the chain and accepts them at the end.", isCorrect: true },
+                    { text: "Glucose", rationale: "Glucose is the initial electron *donor* at the very beginning of the entire process.", isCorrect: false }
+                ],
+            },
+            {
+                question: "As electrons are passed down the Electron Transport Chain, their energy is directly used to:",
+                options: [
+                    { text: "Pump protons (H+) across the membrane, creating a gradient.", rationale: "Correct. The energy released at each step powers proton pumps, which build the Proton Motive Force (like water behind a dam).", isCorrect: true },
+                    { text: "Attach phosphate directly to ADP to make ATP.", rationale: "This describes Substrate-Level Phosphorylation, which happens in glycolysis, not the ETC.", isCorrect: false },
+                    { text: "Load electrons onto NAD+ to make NADH.", rationale: "This is the opposite of the ETC's function. The ETC's job is to *unload* electrons *from* NADH.", isCorrect: false },
+                    { text: "Split water molecules to release oxygen.", rationale: "This describes photosynthesis in plants (photolysis), not respiration.", isCorrect: false }
+                ],
+            },
+            {
+                question: "An organism gets its energy from inorganic chemicals (like sulfur) and its carbon from CO2. What is its nutritional type?",
+                options: [
+                    { text: "Photoautotroph", rationale: "'Photo-' means energy from light. This organism uses chemicals.", isCorrect: false },
+                    { text: "Photoheterotroph", rationale: "'Photo-' means energy from light, and 'hetero-' means carbon from organic sources. This is incorrect on both counts.", isCorrect: false },
+                    { text: "Chemoautotroph", rationale: "Correct. 'Chemo-' for energy from chemicals, and 'auto-' for carbon from CO2 (it is a 'self-feeder').", isCorrect: true },
+                    { text: "Chemoheterotroph", rationale: "'Hetero-' means carbon from organic compounds. This organism uses CO2.", isCorrect: false }
+                ],
+            },
+            {
+                question: "Which term describes an organism that gets its energy from chemical compounds and its carbon from organic compounds?",
+                options: [
+                    { text: "Photoautotroph", rationale: "'Photo-' means energy from light, and 'auto-' means carbon from CO2. This is incorrect on both counts.", isCorrect: false },
+                    { text: "Photoheterotroph", rationale: "'Photo-' means energy from light. This organism uses chemicals.", isCorrect: false },
+                    { text: "Chemoautotroph", rationale: "'Auto-' means carbon from CO2. This organism uses organic compounds.", isCorrect: false },
+                    { text: "Chemoheterotroph", rationale: "Correct. 'Chemo-' for energy from chemicals, and 'hetero-' for carbon from organic compounds. Humans and most pathogens are in this category.", isCorrect: true }
+                ],
+            },
+            {
+                question: "In the complete aerobic respiration of one glucose molecule, the glucose is ultimately:",
+                options: [
+                    { text: "Reduced to CO2", rationale: "This is incorrect. Losing electrons and bonds to hydrogen is oxidation, not reduction. And it's oxidized, not reduced.", isCorrect: false },
+                    { text: "Oxidized to CO2", rationale: "Correct. Oxidation Is Losing (OIL). The glucose molecule loses all its electrons (which are carried by NADH/FADH2) and is broken down into CO2.", isCorrect: true },
+                    { text: "Reduced to H2O", rationale: "This is incorrect. Oxygen is reduced to H2O; glucose is the electron donor.", isCorrect: false },
+                    { text: "Oxidized to ATP", rationale: "This confuses two concepts. Glucose is oxidized *to create* ATP, but it doesn't *become* ATP. It becomes CO2.", isCorrect: false }
+                ],
+            },
+            // Mix-in review questions
+            {
+                question: "What is the correct hierarchical order of taxonomic ranks from most inclusive to least inclusive?",
+                options: [
+                    { text: "Domain, Kingdom, Phylum, Class, Order, Family, Genus, Species", rationale: "Correct. This is the standard hierarchy. (Mnemonic: Dear King Philip Came Over For Good Soup).", isCorrect: true },
+                    { text: "Kingdom, Domain, Phylum, Class, Family, Order, Genus, Species", rationale: "This is incorrect. Domain is the most inclusive rank, above Kingdom.", isCorrect: false },
+                    { text: "Domain, Phylum, Kingdom, Class, Order, Family, Species, Genus", rationale: "This is incorrect. Kingdom is broader than Phylum, and Genus is broader than Species.", isCorrect: false },
+                    { text: "Species, Genus, Family, Order, Class, Phylum, Kingdom, Domain", rationale: "This reverses the order from least inclusive to most inclusive.", isCorrect: false }
+                ],
+            },
+            {
+                question: "A physician suspects a patient has tuberculosis. Which stain is the most appropriate and definitive to order for diagnosis?",
+                options: [
+                    { text: "Gram Stain", rationale: "This will not work. *Mycobacterium tuberculosis* has a waxy mycolic acid wall that repels the Gram stain dyes.", isCorrect: false },
+                    { text: "Acid-Fast Stain", rationale: "Correct. This stain is specifically designed to penetrate the waxy mycolic acid wall, which is unique to *Mycobacterium* and a few other genera.", isCorrect: true },
+                    { text: "Capsule Stain", rationale: "*M. tuberculosis* does not produce a capsule, so this stain would not be diagnostic.", isCorrect: false },
+                    { text: "Endospore Stain", rationale: "*M. tuberculosis* does not produce endospores. This stain is for *Bacillus* or *Clostridium*.", isCorrect: false }
+                ],
+            },
+            {
+                question: "A grape-like cluster of rod-shaped bacteria would be called:",
+                options: [
+                    { text: "Staphylococcus", rationale: "'Staphylo-' means cluster, but '-coccus' means sphere. These are rods.", isCorrect: false },
+                    { text: "Streptobacillus", rationale: "'Strepto-' means chain, and '-bacillus' means rod. This is a chain of rods, not a cluster.", isCorrect: false },
+                    { text: "Staphylobacillus", rationale: "Correct. 'Staphylo-' means cluster and '-bacillus' means rod. (Note: This arrangement is very rare in nature, but tests the terminology).", isCorrect: true },
+                    { text: "Streptococcus", rationale: "'Strepto-' means chain and '-coccus' means sphere. This is incorrect on both counts.", isCorrect: false }
+                ],
+            },
+            {
+                question: "A bacterium that has flagella covering its entire surface is described as:",
+                options: [
+                    { text: "Lophotrichous", rationale: "'Lopho-' means a tuft or 'ponytail' at one end.", isCorrect: false },
+                    { text: "Amphitrichous", rationale: "'Amphi-' means at both ends.", isCorrect: false },
+                    { text: "Monotrichous", rationale: "'Mono-' means a single flagellum.", isCorrect: false },
+                    { text: "Peritrichous", rationale: "Correct. 'Peri-' means 'around' or 'perimeter,' describing flagella all over the cell.", isCorrect: true }
+                ],
+            },
+            {
+                question: "Which of the following describes a key difference between light microscopy and transmission electron microscopy (TEM)?",
+                options: [
+                    { text: "Light microscopy uses light and glass lenses; TEM uses electrons and electromagnets.", rationale: "Correct. This is the fundamental difference in the illumination source and 'lenses' used, which accounts for TEM's much higher resolution.", isCorrect: true },
+                    { text: "Light microscopy can see internal structures; TEM can only see 3D surfaces.", rationale: "This is reversed. TEM (Transmission) is like an X-ray for internal structures. SEM (Scanning) sees 3D surfaces.", isCorrect: false },
+                    { text: "Light microscopy requires a vacuum; TEM can be used on living specimens.", rationale: "This is reversed. Electron beams require a vacuum, which kills all specimens. Light microscopy can be used on living cells.", isCorrect: false },
+                    { text: "Light microscopy has higher resolution than TEM.", rationale: "This is incorrect. Electron microscopy has vastly superior resolution due to the shorter wavelength of electrons.", isCorrect: false }
+                ],
+            },
+            {
+                question: "What is the final net output of the Citric Acid Cycle *per starting molecule of glucose* (i.e., after two 'turns' of the cycle)?",
+                options: [
+                    { text: "2 ATP, 6 NADH, 2 FADH2, 4 CO2", rationale: "Correct. Each turn (from 1 Acetyl-CoA) yields 1 ATP, 3 NADH, 1 FADH2, and 2 CO2. Since one glucose yields *two* Acetyl-CoA, all these values are doubled.", isCorrect: true },
+                    { text: "1 ATP, 3 NADH, 1 FADH2, 2 CO2", rationale: "This is the output for *one* turn of the cycle (from one Acetyl-CoA), not for the entire glucose molecule.", isCorrect: false },
+                    { text: "2 Pyruvate, 2 ATP, 2 NADH", rationale: "This is the net output of *Glycolysis*, the step before the Citric Acid Cycle.", isCorrect: false },
+                    { text: "30-38 ATP", rationale: "This is the total yield from *all three stages* of aerobic respiration combined, not just the Citric Acid Cycle.", isCorrect: false }
+                ],
+            },
+            {
+                question: "Which of the following is an example of a catabolic pathway?",
+                options: [
+                    { text: "Photosynthesis (building glucose from CO2)", rationale: "This is an *anabolic* pathway, as it builds a complex molecule.", isCorrect: false },
+                    { text: "Protein synthesis (building proteins from amino acids)", rationale: "This is an *anabolic* pathway.", isCorrect: false },
+                    { text: "Glycolysis (breaking glucose into pyruvate)", rationale: "Correct. This is a classic *catabolic* pathway that breaks down a large molecule to release energy (ATP and NADH).", isCorrect: true },
+                    { text: "DNA replication (building DNA from nucleotides)", rationale: "This is an *anabolic* pathway.", isCorrect: false }
+                ],
+            },
+             {
+                question: "A bacterium that must have oxygen to survive is called a(n):",
+                options: [
+                    { text: "Obligate Anaerobe", rationale: "This organism is *killed* by oxygen.", isCorrect: false },
+                    { text: "Facultative Anaerobe", rationale: "This organism *prefers* oxygen but can switch to fermentation if it's absent.", isCorrect: false },
+                    { text: "Aerotolerant Anaerobe", rationale: "This organism *ignores* oxygen (it only ferments) but is not killed by it.", isCorrect: false },
+                    { text: "Obligate Aerobe", rationale: "Correct. 'Obligate' means 'required,' and 'aerobe' refers to oxygen. It is required to have oxygen.", isCorrect: true }
+                ],
+            },
+            {
+                question: "The process of ATP synthesis by the enzyme ATP synthase, which is powered by a proton (H+) gradient, is called:",
+                options: [
+                    { text: "Substrate-Level Phosphorylation", rationale: "This is when an enzyme *directly* transfers a phosphate from a substrate to ADP. It happens in Glycolysis and the Krebs Cycle.", isCorrect: false },
+                    { text: "Oxidative Phosphorylation", rationale: "Correct. This process *oxidizes* electron carriers (NADH) to power the proton pumps that drive ATP synthase.", isCorrect: true },
+                    { text: "Fermentation", rationale: "This is an entire pathway whose goal is to regenerate NAD+. It does not involve ATP synthase.", isCorrect: false },
+                    { text: "Glycolysis", rationale: "This is the first pathway in glucose breakdown. It uses substrate-level phosphorylation, not oxidative.", isCorrect: false }
+                ],
+            }
+        ];
+
+
+        // --- 2. JAVASCRIPT LOGIC ---
+        
+        const quizContainer = document.getElementById('quiz-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreText = document.getElementById('score-text');
+        const questionCounter = document.getElementById('question-counter');
+        const progressBar = document.getElementById('progress-bar');
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        /**
+         * Shuffles the main quizData array randomly.
+         */
+        function shuffleQuizData() {
+            for (let i = quizData.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [quizData[i], quizData[j]] = [quizData[j], quizData[i]];
+            }
+        }
+
+        /**
+         * Loads the current question and its options into the UI
+         */
+        function loadQuiz() {
+            // Clear any previous feedback and selections
+            optionsContainer.classList.remove('options-disabled');
+            nextBtn.style.display = 'none';
+
+            // Get the current question object
+            const currentQuestion = quizData[currentQuestionIndex];
+
+            // Update UI elements
+            questionText.innerText = currentQuestion.question;
+            questionCounter.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            progressBar.style.width = `${((currentQuestionIndex + 1) / quizData.length) * 100}%`;
+            
+            // Clear old options AND any rationale text
+            optionsContainer.innerHTML = '';
+
+            // Create and append a button for each option
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerText = option.text;
+                button.classList.add('quiz-option');
+
+                // Attach the necessary data directly to the button element
+                button.dataset.isCorrect = option.isCorrect; // "true" or "false"
+                button.dataset.rationale = option.rationale;
+
+                // Add the click event listener
+                button.onclick = () => selectAnswer(button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        /**
+         * Handles clicks, provides feedback, and displays ALL rationales.
+         * @param {HTMLElement} selectedButton - The button element the user clicked
+         */
+        function selectAnswer(selectedButton) {
+            // Disable all option buttons to prevent multiple clicks
+            optionsContainer.classList.add('options-disabled');
+
+            const wasCorrect = selectedButton.dataset.isCorrect === 'true';
+
+            if (wasCorrect) {
+                score++;
+            }
+
+            // Loop over ALL buttons in the container to apply feedback and show rationales
+            Array.from(optionsContainer.children).forEach(button => {
+                // Ensure we are only grabbing buttons (not rationales we might have added)
+                if (button.tagName !== 'BUTTON') return; 
+
+                const isThisCorrect = button.dataset.isCorrect === 'true';
+                const rationaleText = button.dataset.rationale;
+
+                // Create the rationale paragraph element
+                const rationaleP = document.createElement('p');
+                rationaleP.innerText = rationaleText;
+
+                if (isThisCorrect) {
+                    // This is the correct answer
+                    button.classList.add('correct-feedback');
+                    rationaleP.classList.add('rationale', 'rationale-correct');
+                } else {
+                    // This is a wrong answer
+                    rationaleP.classList.add('rationale', 'rationale-default');
+                }
+
+                // Specifically highlight the user's WRONG choice in red
+                if (button === selectedButton && !wasCorrect) {
+                    button.classList.add('incorrect-feedback');
+                    rationaleP.classList.remove('rationale-default');
+                    rationaleP.classList.add('rationale-incorrect'); // Make their specific wrong rationale red
+                }
+
+                // Insert the rationale text right after the button it belongs to
+                button.after(rationaleP);
+            });
+
+            // Show the 'Next' button
+            nextBtn.style.display = 'block';
+        }
+
+
+        /**
+         * Handles the 'Next' button click
+         */
+        nextBtn.onclick = () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                // Load the next question
+                loadQuiz();
+            } else {
+                // End of quiz - show results
+                showResults();
+            }
+        };
+
+        /**
+         * Hides the quiz and displays the final score
+         */
+        function showResults() {
+            quizContainer.style.display = 'none';
+            resultsContainer.style.display = 'block';
+            restartBtn.style.display = 'inline-block';
+            scoreText.innerText = `Your final score is ${score} out of ${quizData.length}.`;
+        }
+
+/**
+         * Handles the 'Restart' button click
+         */
+        restartBtn.onclick = () => {
+            // Reset state
+            score = 0;
+            currentQuestionIndex = 0;
+            
+            // Re-shuffle the questions for a new attempt
+            shuffleQuizData();
+
+            // Show the quiz and hide results
+            resultsContainer.style.display = 'none';
+            quizContainer.style.display = 'block';
+            
+            // Load the first question
+            loadQuiz();
+        };
+
+        // --- 3. INITIALIZE QUIZ ---
+        // Start the quiz as soon as the page content is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            shuffleQuizData(); // Shuffle the questions first
+            loadQuiz(); // Load the first question
+        });
+
+    </script>
+
+</body>
+</html>
+
